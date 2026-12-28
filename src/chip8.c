@@ -207,8 +207,7 @@ void chip8_cycle (Chip8 *chip) {  // fetch/decode/execute code
                     uint8_t x_num84 = (instr >> 8) & 0x000F;
                     uint8_t y_num84 = (instr >> 4) & 0x000F;
 
-                    uint8_t flag84 = chip->registers[x_num84] >= chip->registers[y_num84];
-                    // Need to check for overflow 
+                    uint8_t flag84 = chip->registers[x_num84] > (UINT8_MAX - chip->registers[y_num84]); 
         
                     chip->registers[x_num84] = chip->registers[x_num84] + chip->registers[y_num84]; // if overflow, does this happen either way?
 

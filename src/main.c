@@ -20,8 +20,6 @@ int main(int argc, char *argv[]) {
 
     int retVal;
 
-    int cycle_count = 0;
-
     const int cycles_per_frame = 10;
 
     const Uint32 frame_ms = 16;
