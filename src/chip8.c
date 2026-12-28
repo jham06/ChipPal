@@ -207,15 +207,12 @@ void chip8_cycle (Chip8 *chip) {  // fetch/decode/execute code
                     uint8_t x_num84 = (instr >> 8) & 0x000F;
                     uint8_t y_num84 = (instr >> 4) & 0x000F;
 
-
+                    uint8_t flag84 = chip->registers[x_num84] >= chip->registers[y_num84];
                     // Need to check for overflow 
-                    if (chip->registers[x_num84] > (UINT8_MAX - chip->registers[y_num84])) { // overflow
-                        chip->registers[15] = 1;
-                    } else { // fine
-                        chip->registers[15] = 0;
-                    }
+        
                     chip->registers[x_num84] = chip->registers[x_num84] + chip->registers[y_num84]; // if overflow, does this happen either way?
-            
+
+                    chip->registers[15] = flag84;
                     break;
                 
                 case 0x05: // 8XY5 VX = VX - VY
@@ -223,14 +220,11 @@ void chip8_cycle (Chip8 *chip) {  // fetch/decode/execute code
                     uint8_t x_num85 = (instr >> 8) & 0x000F;
                     uint8_t y_num85 = (instr >> 4) & 0x000F;
 
-                    if (chip->registers[x_num85] >= chip->registers[y_num85]) {
-                        chip->registers[15] = 1;
-                    } else {
-                        chip->registers[15] = 0;
-                    } // forgot to account for the VF register, as if the first operand  >= second operand, set vf to one. HOw could i forgt this?
+                    uint8_t flag85 = chip->registers[x_num85] >= chip->registers[y_num85];
 
                     chip->registers[x_num85] = chip->registers[x_num85] - chip->registers[y_num85];
-
+                    
+                    chip->registers[15] = flag85;
                     break;
 
                 case 0x06: // 8XY6 Set VX to the value of VY, Shift the value of VX one bit to the right (8XY6), Set VF to 1 if lsb that was shifted out was 1, or 0 if it was 0
@@ -254,14 +248,11 @@ void chip8_cycle (Chip8 *chip) {  // fetch/decode/execute code
                     uint8_t x_num87 = (instr >> 8) & 0x000F;
                     uint8_t y_num87 = (instr >> 4) & 0x000F;
 
-                    if (chip->registers[x_num87] >= chip->registers[y_num87]) {
-                        chip->registers[15] = 1;
-                    } else {
-                        chip->registers[15] = 0;
-                    } 
+                    uint8_t flag87 = chip->registers[y_num87] >= chip->registers[x_num87];
 
                     chip->registers[x_num87] = chip->registers[y_num87] - chip->registers[x_num87];   
-            
+                    
+                    chip->registers[15] = flag87;
                     break;
 
                 case 0x0E: // 8XYE  Set VX to the value of VY, Shift the value of VX one bit to the left (8XYE), Set VF to 1 if msb that was shifted out was 1, or 0 if it was 0
@@ -317,7 +308,6 @@ void chip8_cycle (Chip8 *chip) {  // fetch/decode/execute code
             uint8_t x_numC = (instr & 0x0F00) >> 8;
             uint8_t value = (instr & 0x00FF); // no need to shift.
             
-            srand((unsigned int)time(NULL));
             uint8_t random_8bit = rand() & 0xFF;
 
             chip->registers[x_numC] = random_8bit & value;
