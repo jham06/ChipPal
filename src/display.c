@@ -5,12 +5,40 @@
 #include <stdint.h>
 #include <SDL2/SDL.h>
 
+// add a main menu??
+
 const int scale = 15;
 const int SCREEN_WIDTH = 64 * scale;
 const int SCREEN_HEIGHT = 32 * scale;
 
 static SDL_Window *window = NULL; // This means file-scoped
 static SDL_Renderer *renderer = NULL;
+
+static const SDL_Color BACKGROUND = {15, 20, 40, 255}; // dark navy
+static const SDL_Color FOREGROUND = {255, 176, 0, 255}; //  amber
+static SDL_AudioDeviceID audio_device = 0; // 0 means no sound
+
+static const int SAMPLE_RATE = 44100;
+static const int TONE_HZ = 440;
+static const Sint16 VOLUME = 2000;
+
+// when more sound is needed, SDL calls this
+static void audio_callback(void *userdata, Uint8 *stream, int len) {
+    static int position = 0;
+
+    (void)userdata;
+
+    Sint16 *samples = (Sint16 *)stream;
+    int count = len / (int)sizeof(Sint16);
+    int period = SAMPLE_RATE / TONE_HZ; // samples in one full wave
+
+    for (int i = 0; i < count; i++) {
+        samples[i] = (position < period / 2) ? VOLUME : - VOLUME;
+
+        position = (position + 1) % period;
+
+    }
+}
 
 int display_init (void) {
 
@@ -28,10 +56,28 @@ int display_init (void) {
     
 
     renderer = SDL_CreateRenderer(window, -1, 0);
-  
+    
+    // this wokrs to keep device silent until you turn it on
     if (renderer == NULL) {
         printf("Renderer could not be created, SDL ERROR: %s\n", SDL_GetError());
         return 1;
+    }
+
+    if (SDL_InitSubSystem(SDL_INIT_AUDIO) < 0) {
+        printf("No sound, SDL ERROR: %s\n", SDL_GetError());
+        return 0; // the game still works without sound
+    }
+
+    SDL_AudioSpec want = {0};
+    want.freq = SAMPLE_RATE;
+    want.format = AUDIO_S16SYS;
+    want.channels = 1;
+    want.samples = 512;
+    want.callback = audio_callback;
+
+    audio_device = SDL_OpenAudioDevice(NULL, 0, &want, NULL, 0);
+    if (audio_device == 0) {
+        printf("No sound, SDL ERROR: %s\n", SDL_GetError());
     }
     
     return 0; // This is success.
@@ -39,7 +85,7 @@ int display_init (void) {
 };
 
 void display_render (Chip8 *chip) {
-        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255); // set to black first
+        SDL_SetRenderDrawColor(renderer, BACKGROUND.r, BACKGROUND.g, BACKGROUND.b, BACKGROUND.a); // set to black first
 
         SDL_RenderClear(renderer); // This should clear the screen
 
@@ -50,7 +96,7 @@ void display_render (Chip8 *chip) {
 
 
         int len = sizeof(chip->display) / sizeof(chip->display[0]);
-        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255); // now white for drawing. 
+        SDL_SetRenderDrawColor(renderer, FOREGROUND.r, FOREGROUND.g, FOREGROUND.b, FOREGROUND.a); // now white for drawing. 
 
         for (int i = 0; i < len; i++) {
             int x = i % 64;
@@ -196,7 +242,18 @@ int display_handle_input (Chip8 *chip) {
     return 0; // if no quit event. 
 };  
 
+void display_beep (bool on) {
+    if (audio_device != 0) {
+        SDL_PauseAudioDevice(audio_device, on ? 0 : 1); // 0 = play, 1 = pause
+    }
+}
+
 void display_clean (void) {
+
+    if (audio_device != 0) {
+        SDL_CloseAudioDevice(audio_device);
+        // close it when you quiet
+    }
 
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);

@@ -39,6 +39,7 @@ int main(int argc, char *argv[]) {
             chip8_cycle(&chip); // run 10 instructions. 
         }
 
+        display_beep(chip.sound_timer > 0);
         if (chip.delay_timer > 0) chip.delay_timer--;
         if (chip.sound_timer > 0) chip.sound_timer--;
         display_render(&chip); // now it runs after 10 instr. rather than after each one. 
