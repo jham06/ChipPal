@@ -9,6 +9,9 @@ int display_init (void); // Initialize sdl2 window + renderer
 void display_render (Chip8 *chip); 
 int display_handle_input (Chip8 *chip) ; // simply handle display tasks, nothng is returned. 
 void display_beep (bool on);
+void display_clear (void);
+void display_present (void);
+void display_text (const char *text, int x, int y, int size);
 void display_clean (void);
 
 #endif

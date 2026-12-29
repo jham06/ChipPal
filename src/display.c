@@ -116,7 +116,7 @@ void display_render (Chip8 *chip) {
 int display_handle_input (Chip8 *chip) {
     SDL_Event event;
     
-    // Handle the events. 
+    // Handle the events. Now i should add how to exit a game
 
     while(SDL_PollEvent(&event) != 0) {
         // NESTED SWITCH
@@ -129,7 +129,8 @@ int display_handle_input (Chip8 *chip) {
             
             case SDL_KEYDOWN:
                 switch (event.key.keysym.sym) {
-                
+                    case SDLK_ESCAPE:
+                        return 2;
                     case SDLK_1: 
                         chip->keypad[1] = 1;
                         break;
@@ -263,4 +264,46 @@ void display_clean (void) {
     // Nice and simple, simply exit and clean the display. 
 };
 
+// each character is 3 wide and 5 all, so each digit after the first 0 is one row
+static const Uint16 LETTERS[26] = {
+    025755, 065656, 034443, 065556, 074647, 074644, 034553, // A-G
+    055755, 072227, 011152, 055655, 044447, 057755, 065555, // H-N
+    025552, 065644, 025563, 065655, 034216, 072222, 055557, // O-U
+    055552, 055775, 055255, 055222, 071247                  // V-Z
+};
 
+static const Uint16 DIGITS[10] = {
+    075557, 026227, 071747, 071717, 055711, 074717, 074757, 071111, 075757, 075717
+};
+
+void display_clear (void) {
+    SDL_SetRenderDrawColor(renderer, BACKGROUND.r, BACKGROUND.g, BACKGROUND.b, BACKGROUND.a);
+    SDL_RenderClear(renderer);
+}
+
+void display_present (void) {
+    SDL_RenderPresent(renderer);
+}
+
+// size is how many real pixels wide each font pixel is
+void display_text (const char *text, int x, int y, int size) {
+    SDL_SetRenderDrawColor(renderer, FOREGROUND.r, FOREGROUND.g, FOREGROUND.b, FOREGROUND.a);
+
+    for (int i = 0; text[i] != '\0'; i++) {
+        char c = text[i];
+        Uint16 shape = 0; // anything we don't know is drawn as a space
+
+        if (c >= 'a' && c <= 'z') c = c - 'a' + 'A'; // make it uppercase
+        if (c >= 'A' && c <= 'Z') shape = LETTERS[c - 'A'];
+        if (c >= '0' && c <= '9') shape = DIGITS[c - '0'];
+        if (c == '>') shape = 042124;
+
+        for (int bit = 0; bit < 15; bit++) {
+            if (shape & (1 << (14 - bit))) {
+                SDL_Rect rect = {x + (bit % 3) * size, y + (bit / 3) * size, size, size};
+                SDL_RenderFillRect(renderer, &rect);
+            }
+        }
+        x += 4 * size; // 3 wide plus a gap
+    }
+}
