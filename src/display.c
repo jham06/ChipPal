@@ -7,7 +7,7 @@
 
 // add a main menu??
 
-const int scale = 15;
+const int scale = 18;
 const int SCREEN_WIDTH = 80 * scale;
 const int SCREEN_HEIGHT = 48 * scale;
 
@@ -90,9 +90,17 @@ void display_render (Chip8 *chip) {
         SDL_RenderClear(renderer); // This should clear the screen
 
        
+        // biggest whole-number size that fits the window, so pixels stay square
+        int pixel = SCREEN_WIDTH / 64;
+        if (SCREEN_HEIGHT / 32 < pixel) pixel = SCREEN_HEIGHT / 32;
+
+        // split the leftover space evenly to center the game
+        int left = (SCREEN_WIDTH - 64 * pixel) / 2;
+        int top = (SCREEN_HEIGHT - 32 * pixel) / 2;
+
         SDL_Rect rect;
-        rect.w = scale;
-        rect.h = scale; // initialize members of struct. 
+        rect.w = pixel;
+        rect.h = pixel; // initialize members of struct. 
 
 
         int len = sizeof(chip->display) / sizeof(chip->display[0]);
@@ -102,13 +110,17 @@ void display_render (Chip8 *chip) {
             int x = i % 64;
             int y = i / 64; // apply modulo based on dim
             if (chip->display[i] == 1) {
-                rect.x = x * scale;
-                rect.y = y * scale;
+                rect.x = left + x * pixel;
+                rect.y = top + y * pixel;
                 SDL_RenderFillRect(renderer, &rect);
             } else if (chip->display[i] == 0) {
                 continue;
             }
         }
+
+        // thin outline so you can see where the game's edges are
+        SDL_Rect border = {left - 2, top - 2, 64 * pixel + 4, 32 * pixel + 4};
+        SDL_RenderDrawRect(renderer, &border);
 
         SDL_RenderPresent(renderer);
 }; 

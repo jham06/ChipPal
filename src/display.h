@@ -5,6 +5,9 @@
 #include "chip8.h"
 #include <stdbool.h>
 
+extern const int SCREEN_WIDTH; // defined in display.c
+extern const int SCREEN_HEIGHT;
+
 int display_init (void); // Initialize sdl2 window + renderer
 void display_render (Chip8 *chip); 
 int display_handle_input (Chip8 *chip) ; // simply handle display tasks, nothng is returned. 
