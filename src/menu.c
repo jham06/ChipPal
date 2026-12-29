@@ -66,11 +66,11 @@ static const char *MAIN_ITEMS[MAIN_COUNT] = {"GAMES", "CHANGE THEME", "CREDITS",
 #define THEME_COUNT 3
 static const char *THEME_ITEMS[THEME_COUNT] = {"NAVY AND AMBER", "BLACK AND WHITE", "BLACK AND GREEN"};
 
-#define CREDITS_COUNT 7
+#define CREDITS_COUNT 6
 static const char *CREDITS[CREDITS_COUNT] = {
-    "CREATOR: JUSITN HAM",
+    "CREATED BY JUSTIN HAM",
     "",
-    "GAMES SOURCE: KRIPOD CHIP8 ROMS",
+    "GAMES SOURCE FROM KRIPOD CHIP8 ROMS",
     "EMULATOR GUIDE BY TOBIASVL",
     "",
     "PRESS ESC TO GO BACK"
@@ -116,14 +116,10 @@ static void draw_list(const char *title, const char *items[], int count, int sel
     display_clear();
     display_text(title, LEFT, top, TITLE_SIZE);
 
-    if (game_count == 0) {
-        display_text("NO GAMES FOUND", LEFT, top + TITLE_SPACE, TEXT_SIZE);
-    }
-
     // once the selection goes past the bottom, scroll the list
     int first = (selected >= visible) ? selected - visible + 1 : 0;
 
-    for (int i = first; i < game_count && i < first + visible; i++) {
+    for (int i = first; i < count && i < first + visible; i++) {
         int y = top + TITLE_SPACE + (i - first) * ROW_HEIGHT;
 
         char name[NAME_SIZE];

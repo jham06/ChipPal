@@ -17,6 +17,7 @@ typedef struct {
 
 
     uint8_t keypad[16]; // 
+    uint8_t waiting_key; // key FX0A is waiting on, plus 1. 0 means none.
     uint8_t delay_timer;
     uint8_t sound_timer; //
 

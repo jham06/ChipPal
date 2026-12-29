@@ -424,19 +424,21 @@ void chip8_cycle (Chip8 *chip) {  // fetch/decode/execute code
 
                     uint8_t reg_numA = (instr & 0x0F00) >> 8;
 
-                    bool pressed = false;
-                    for (int i = 0; i < 16; i ++) {
-                        if (chip->keypad[i] == 1) {
-                            chip->registers[reg_numA] = i;
-                            pressed = true;
-                            break;
+                    if (chip->waiting_key == 0) {
+                        // nothing pressed yet, so look for a key
+                        for (int i = 0; i < 16; i++) {
+                            if (chip->keypad[i] == 1) {
+                                chip->waiting_key = i + 1; // +1 so 0 can mean "none"
+                                break;
+                            }
                         }
+                        chip->pc -= 2; // run this instruction again
+                    } else if (chip->keypad[chip->waiting_key - 1] == 1) {
+                        chip->pc -= 2; // still held down, keep waiting
+                    } else {
+                        chip->registers[reg_numA] = chip->waiting_key - 1; // let go
+                        chip->waiting_key = 0;
                     }
-                    if (pressed == false) {
-                        chip->pc -= 2;
-                    }
-
-
                     break;
 
                 case 0x15: // FX15
