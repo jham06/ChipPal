@@ -84,6 +84,16 @@ int display_init (void) {
 
 };
 
+
+// How brightly each pixel is glowing: 255 is fully on, 0 is off.
+static Uint8 glow[64 * 32];
+static const int FADE = 40; // how much glow is lost each frame. Higher fades faster.
+
+// Mixes two color values. amount 0 gives all of a, 255 gives all of b.
+static Uint8 mix (int a, int b, int amount) {
+    return (Uint8)(a + (b - a) * amount / 255);
+}
+
 void display_render (Chip8 *chip) {
         SDL_SetRenderDrawColor(renderer, BACKGROUND.r, BACKGROUND.g, BACKGROUND.b, BACKGROUND.a); // set to black first
 
@@ -109,14 +119,29 @@ void display_render (Chip8 *chip) {
         for (int i = 0; i < len; i++) {
             int x = i % 64;
             int y = i / 64; // apply modulo based on dim
+
             if (chip->display[i] == 1) {
-                rect.x = left + x * pixel;
-                rect.y = top + y * pixel;
-                SDL_RenderFillRect(renderer, &rect);
-            } else if (chip->display[i] == 0) {
-                continue;
+                glow[i] = 255; // on, so full brightness
+            } else if (glow[i] > FADE) {
+                glow[i] -= FADE; // just turned off, so fade a little
+            } else {
+                glow[i] = 0;
             }
+
+            if (glow[i] == 0) continue; // nothing to draw
+
+            SDL_SetRenderDrawColor(renderer,
+                mix(BACKGROUND.r, FOREGROUND.r, glow[i]),
+                mix(BACKGROUND.g, FOREGROUND.g, glow[i]),
+                mix(BACKGROUND.b, FOREGROUND.b, glow[i]), 255);
+
+            rect.x = left + x * pixel;
+            rect.y = top + y * pixel;
+            SDL_RenderFillRect(renderer, &rect);
         }
+
+        // by applying this, if a game erases something and redraws it right away, it only dims slightly instead of blinking. 
+        SDL_SetRenderDrawColor(renderer, FOREGROUND.r, FOREGROUND.g, FOREGROUND.b, FOREGROUND.a);
 
         // thin outline so you can see where the game's edges are
         SDL_Rect border = {left - 2, top - 2, 64 * pixel + 4, 32 * pixel + 4};
