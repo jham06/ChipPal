@@ -1,12 +1,21 @@
 # CHIP-8 Emulator/Interpreter
-This is a simple-approach chip8-emulator fully built on C. Featuring a scaled 64 x 32 pixel screen that ensures a fully visible window for the user. Due to the small size of RAM (4kb/4096 bytes), it makes this interpreter flexible such that any modern computer should be able to run it.
+ChipPal is a simple, but unique chip8-emulator fully built on C. It features a scaled 64 x 32 pixel screen that ensures a fully visible window for the user. Due to the small size of RAM (4kb/4096 bytes), it makes this interpreter flexible such that any modern computer should be able to run it.
+
+Moreover, it provides a easy-to-navigate main menu for the user, in which the user has access to three tabs, `Games`, `Themes`, and `Credits`.
+1. `Games`: Choose a game from a choice of ten, where each game provides the user a set of necessary controls for the game. 
+2. `Themes`: Change the theme to the default navy-amber, or a classic black-white, or black-green.
+3. `Credits`: Brief info about the emulator.
+
+ChipPal also works to reduce flickering, by applying a fading effect. 
 
 Combining my knowledge of low level concepts that I learnt in my practical programming class + computer architecture class (plus my summertime boredom), I decided making a chip-8 emulator was a great idea in continuing my low level journey. 
 
 ## Images
-<img width="800" height="400" alt="Screenshot 2026-07-24 144517" src="https://github.com/user-attachments/assets/f9450158-d99f-4f61-ac49-87f3cf054909" />
-<img width="1100" height="500" alt="Screenshot 2026-07-24 144445" src="https://github.com/user-attachments/assets/dd056ad4-9def-49d2-9161-1fb83ccaec08" />
-<img width="950"  height="450" alt="Screenshot 2026-07-24 143705" src="https://github.com/user-attachments/assets/9b5a1dbc-1f64-476e-85ca-7af4c27d45cf" />
+<img width="957" height="479" alt="Screenshot 2026-12-29 172614" src="https://github.com/user-attachments/assets/0584e457-6168-4ecc-8179-ba8f87edf08a" />
+<img width="957" height="474" alt="Screenshot 2026-12-29 172622" src="https://github.com/user-attachments/assets/cc2f749a-dcde-4c64-9e2c-9a9a5f7018a7" />
+<img width="955" height="478" alt="Screenshot 2026-12-29 172640" src="https://github.com/user-attachments/assets/e71e1ecc-a0d1-4065-831a-dc9160f1e670" />
+<img width="957" height="486" alt="Screenshot 2026-12-29 172701" src="https://github.com/user-attachments/assets/09e08477-d0b4-4954-9bab-b928e9b914fc" />
+<img width="958" height="477" alt="Screenshot 2026-12-29 172755" src="https://github.com/user-attachments/assets/7521e22a-44e9-4340-b795-6499328e7118" />
 
 ## Features
 - 64x32 pixel monochrome display scaled up 15x to 960x480
@@ -21,13 +30,11 @@ Combining my knowledge of low level concepts that I learnt in my practical progr
 
 ## How to Run
 - Run `make` to compile and to run the Makefile using default settings
-- Run `./chip8 roms/<GAME>` to run any desired game. Feel free to download other games as well!
+- Run `.\chip8.exe` to start the emulator!
 
-## Future Improvements 
-- Make own chip-8 game
-- Make Add SUPER-CHIP support
-- Adding Color
-- Emulator to run faster
+## Main Controls
+- `Esc` to exit games, back to previous tabs, or back to main menu.
+- `Enter` to enter specific tabs, or to quit game. 
 
 ## Sources
 - [Chip-8 Wikipedia](https://en.wikipedia.org/wiki/CHIP-8#Further_reading)
