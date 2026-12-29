@@ -8,8 +8,8 @@
 // add a main menu??
 
 const int scale = 15;
-const int SCREEN_WIDTH = 64 * scale;
-const int SCREEN_HEIGHT = 32 * scale;
+const int SCREEN_WIDTH = 80 * scale;
+const int SCREEN_HEIGHT = 48 * scale;
 
 static SDL_Window *window = NULL; // This means file-scoped
 static SDL_Renderer *renderer = NULL;
