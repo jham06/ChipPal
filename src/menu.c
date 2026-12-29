@@ -52,6 +52,38 @@ static const GameControls UNKNOWN = {"", {{"1234", "TRY THESE KEYS"}, {"QWER", "
 static char games[MAX_GAMES][NAME_SIZE];
 static int game_count = 0;
 
+typedef enum {
+    SCREEN_MAIN,
+    SCREEN_GAMES,
+    SCREEN_CONTROLS,
+    SCREEN_THEME,
+    SCREEN_CREDITS
+} Screen;
+
+#define MAIN_COUNT 4
+static const char *MAIN_ITEMS[MAIN_COUNT] = {"GAMES", "CHANGE THEME", "CREDITS", "QUIT"};
+
+#define THEME_COUNT 3
+static const char *THEME_ITEMS[THEME_COUNT] = {"NAVY AND AMBER", "BLACK AND WHITE", "BLACK AND GREEN"};
+
+#define CREDITS_COUNT 7
+static const char *CREDITS[CREDITS_COUNT] = {
+    "CREATOR: JUSITN HAM",
+    "",
+    "GAMES SOURCE: KRIPOD CHIP8 ROMS",
+    "EMULATOR GUIDE BY TOBIASVL",
+    "",
+    "PRESS ESC TO GO BACK"
+};
+
+// make sure they are static, so its rememebered while a game is running
+static Screen screen = SCREEN_MAIN;
+static int main_selected = 0;
+static int game_selected = 0;
+static int theme_selected = 0;
+
+static const char *game_list[MAX_GAMES]; // points at each name in games[]
+
 // Fill games[] list with every .ch8 file in the folder.
 static void find_games (const char *folder) {
     game_count = 0;
@@ -65,22 +97,24 @@ static void find_games (const char *folder) {
 
         if (len > 4 && len < NAME_SIZE && strcmp(entry->d_name + len - 4, ".ch8") == 0) {
             strcpy(games[game_count], entry->d_name);
+            game_list[game_count] = games[game_count];
             game_count++;
         }
     }
     closedir(dir);
 }
 
-static void draw_menu (int selected) {
+// now, the menu has multiple tabs, and the games tab has a sub-menu
+static void draw_list(const char *title, const char *items[], int count, int selected) {
     // how many games fit in the window at once
     int visible = (SCREEN_HEIGHT - 2 * MARGIN - TITLE_SPACE) / ROW_HEIGHT;
-    int rows = (game_count < visible) ? game_count : visible;
+    int rows = (count < visible) ? count : visible;
 
     // center the menu up and down
     int top = (SCREEN_HEIGHT - TITLE_SPACE - rows * ROW_HEIGHT) / 2;
 
     display_clear();
-    display_text("CHIP8", LEFT, top, TITLE_SIZE);
+    display_text(title, LEFT, top, TITLE_SIZE);
 
     if (game_count == 0) {
         display_text("NO GAMES FOUND", LEFT, top + TITLE_SPACE, TEXT_SIZE);
@@ -93,8 +127,10 @@ static void draw_menu (int selected) {
         int y = top + TITLE_SPACE + (i - first) * ROW_HEIGHT;
 
         char name[NAME_SIZE];
-        strcpy(name, games[i]);
-        name[strlen(name) - 4] = '\0'; // hide the ".ch8"
+        snprintf(name, sizeof(name), "%s", items[i]);
+
+        char *ending = strstr(name, ".ch8");
+        if (ending != NULL) *ending = '\0'; // hide the ".ch8"
 
         if (i == selected) display_text(">", LEFT - 40, y, TEXT_SIZE);
         display_text(name, LEFT, y, TEXT_SIZE);
@@ -133,14 +169,45 @@ static void draw_controls (const char *game) {
         y += ROW_HEIGHT;
     }
 
+
+    // apply the changes to the y so it looks neat. 
     y += ROW_HEIGHT; // blank row
     display_text("ENTER", LEFT, y, TEXT_SIZE);
     display_text("PLAY", ACTION_X, y, TEXT_SIZE);
     y += ROW_HEIGHT;
     display_text("ESC", LEFT, y, TEXT_SIZE);
-    display_text("BACK TO MENU", ACTION_X, y, TEXT_SIZE);
+    display_text("BACK TO GAMES", ACTION_X, y, TEXT_SIZE);
 
     display_present();
+}
+
+static void draw_screen (void) {
+    static const char *no_games[] = {"NO GAMES FOUND"};
+
+    switch (screen) {
+        case SCREEN_MAIN:
+            draw_list("CHIP8", MAIN_ITEMS, MAIN_COUNT, main_selected);
+            break;
+        case SCREEN_GAMES:
+            if (game_count == 0) draw_list("GAMES", no_games, 1, -1);
+            else draw_list("GAMES", game_list, game_count, game_selected);
+            break;
+        case SCREEN_CONTROLS:
+            draw_controls(games[game_selected]);
+            break;
+        case SCREEN_THEME:
+            draw_list("THEME", THEME_ITEMS, THEME_COUNT, theme_selected);
+            break;
+        case SCREEN_CREDITS:
+            draw_list("CREDITS", CREDITS, CREDITS_COUNT, -1);
+            break;
+    }
+}
+
+// move the arrow up or down without going past either end
+static void move_arrow (int *selected, int count, SDL_Keycode key) {
+    if (key == SDLK_UP && *selected > 0) (*selected)--;
+    if (key == SDLK_DOWN && *selected < count - 1) (*selected)++;
 }
 
 int menu_run (char *path, size_t path_size) {
@@ -151,45 +218,59 @@ int menu_run (char *path, size_t path_size) {
     SDL_free(base);
 
     find_games(folder);
-
-    int selected = 0;
-    bool show_controls = false; // false = game list, true = controls screen
-    draw_menu(selected);
+    draw_screen();
 
     SDL_Event event;
     while (SDL_WaitEvent(&event)) { // sleeps until something happens
         if (event.type == SDL_QUIT) return 0;
 
-        // ignore repeats, so holding Enter can't skip the controls screen
-        bool new_press = event.type == SDL_KEYDOWN && event.key.repeat == 0;
+        if (event.type == SDL_KEYDOWN) {
+            SDL_Keycode key = event.key.keysym.sym;
 
-        if (show_controls) {
-            if (new_press && event.key.keysym.sym == SDLK_RETURN) {
-                snprintf(path, path_size, "%s/%s", folder, games[selected]);
-                return 1;
-            }
-            if (new_press && event.key.keysym.sym == SDLK_ESCAPE) {
-                show_controls = false;
-            }
-        } else if (event.type == SDL_KEYDOWN) {
-            switch (event.key.keysym.sym) {
-                case SDLK_UP:
-                    if (selected > 0) selected--;
+            // ignore repeats, so holding a key can't skip a screen
+            bool enter = key == SDLK_RETURN && event.key.repeat == 0;
+            bool esc = key == SDLK_ESCAPE && event.key.repeat == 0;
+
+            switch (screen) {
+                case SCREEN_MAIN:
+                    move_arrow(&main_selected, MAIN_COUNT, key);
+                    if (enter) {
+                        // same order as MAIN_ITEMS
+                        if (main_selected == 0) screen = SCREEN_GAMES;
+                        if (main_selected == 1) screen = SCREEN_THEME;
+                        if (main_selected == 2) screen = SCREEN_CREDITS;
+                        if (main_selected == 3) return 0; // quit
+                    }
                     break;
-                case SDLK_DOWN:
-                    if (selected < game_count - 1) selected++;
+
+                case SCREEN_GAMES:
+                    move_arrow(&game_selected, game_count, key);
+                    if (enter && game_count > 0) screen = SCREEN_CONTROLS;
+                    if (esc) screen = SCREEN_MAIN;
                     break;
-                case SDLK_RETURN:
-                    if (new_press && game_count > 0) show_controls = true;
+
+                case SCREEN_CONTROLS:
+                    if (enter) {
+                        snprintf(path, path_size, "%s/%s", folder, games[game_selected]);
+                        screen = SCREEN_GAMES; // where Esc in the game will bring you
+                        return 1;
+                    }
+                    if (esc) screen = SCREEN_GAMES;
                     break;
-                case SDLK_ESCAPE:
-                    if (new_press) return 0;
+
+                case SCREEN_THEME:
+                    move_arrow(&theme_selected, THEME_COUNT, key);
+                    display_set_theme(theme_selected); // preview it right away
+                    if (enter || esc) screen = SCREEN_MAIN;
+                    break;
+
+                case SCREEN_CREDITS:
+                    if (enter || esc) screen = SCREEN_MAIN;
                     break;
             }
         }
 
-        if (show_controls) draw_controls(games[selected]);
-        else draw_menu(selected);
+        draw_screen();
     }
     return 0;
 }

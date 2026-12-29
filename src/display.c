@@ -14,11 +14,11 @@ const int SCREEN_HEIGHT = 48 * scale;
 static SDL_Window *window = NULL; // This means file-scoped
 static SDL_Renderer *renderer = NULL;
 
-static const SDL_Color BACKGROUND = {15, 20, 40, 255}; // dark navy
-static const SDL_Color FOREGROUND = {255, 176, 0, 255}; //  amber
+static SDL_Color BACKGROUND = {15, 20, 40, 255}; // dark navy
+static SDL_Color FOREGROUND = {255, 176, 0, 255}; //  amber
 static SDL_AudioDeviceID audio_device = 0; // 0 means no sound
 
-static const int SAMPLE_RATE = 44100;
+static const int SAMPLE_RATE = 44100; // cannot keep it const, since the user can change it
 static const int TONE_HZ = 440;
 static const Sint16 VOLUME = 2000;
 
@@ -295,6 +295,23 @@ void display_clear (void) {
 
 void display_present (void) {
     SDL_RenderPresent(renderer);
+}
+
+// must be in same order as THEME_ITEMS in menu.c
+void display_set_theme (int theme) {
+    static const SDL_Color backgrounds[] = {
+        {15, 20, 40, 255}, // dark navy
+        {0, 0, 0, 255},    // black
+        {0, 0, 0, 255}     // black
+    };
+    static const SDL_Color foregrounds[] = {
+        {255, 176, 0, 255},   // amber
+        {255, 255, 255, 255}, // white
+        {0, 255, 65, 255}     // green
+    };
+
+    BACKGROUND = backgrounds[theme];
+    FOREGROUND = foregrounds[theme];
 }
 
 // size is how many real pixels wide each font pixel is

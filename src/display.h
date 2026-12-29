@@ -15,6 +15,7 @@ void display_beep (bool on);
 void display_clear (void);
 void display_present (void);
 void display_text (const char *text, int x, int y, int size);
+void display_set_theme (int theme);
 void display_clean (void);
 
 #endif
