@@ -20,13 +20,13 @@ int main(int argc, char *argv[]) {
 
     int retVal;
 
-    const int cycles_per_frame = 10;
+    const int cycles_per_frame = 10; // run 10 instructions per frame. 
 
     const Uint32 frame_ms = 16;
 
 
     while (67) { // DUring infinite loop, get the input and apply as is. 
-        Uint32 frame_start = SDL_GetTicks();
+        Uint32 frame_start = SDL_GetTicks(); // start a stopwatch
 
 
         retVal = display_handle_input(&chip);
@@ -36,12 +36,12 @@ int main(int argc, char *argv[]) {
         }
 
         for (int i = 0; i < cycles_per_frame; i++) {
-            chip8_cycle(&chip);
+            chip8_cycle(&chip); // run 10 instructions. 
         }
 
         if (chip.delay_timer > 0) chip.delay_timer--;
         if (chip.sound_timer > 0) chip.sound_timer--;
-        display_render(&chip);
+        display_render(&chip); // now it runs after 10 instr. rather than after each one. 
 
         Uint32 frame_time = SDL_GetTicks() - frame_start;
 
