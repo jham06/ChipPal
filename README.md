@@ -23,6 +23,7 @@ Combining my knowledge of low level concepts that I learnt in my practical progr
 - Full 16-key hexadecimal keypad support
 - Compatible with any standard Chip-8 ROM
 - Maps standard keyboard input to the Chip-8 hexadecimal keypad
+- Easy to navigate start menu
 
 ## Pre-requisities 
 - GCC (MINGW)
