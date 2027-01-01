@@ -1,4 +1,4 @@
-# CHIP-8 Emulator/Interpreter
+# ChipPal: CHIP-8 Emulator/Interpreter
 ChipPal is a simple, but unique chip8-emulator fully built on C. It features a scaled 64 x 32 pixel screen that ensures a fully visible window for the user. Due to the small size of RAM (4kb/4096 bytes), it makes this interpreter flexible such that any modern computer should be able to run it.
 
 Moreover, it provides a easy-to-navigate main menu for the user, in which the user has access to three tabs, `Games`, `Themes`, and `Credits`.
